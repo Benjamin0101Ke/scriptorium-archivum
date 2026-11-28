@@ -29,13 +29,13 @@ export interface OfertaAcademica {
   imports: [FormsModule],
   template: `
     <fieldset>
-      <legend>Departamento, carrera y pénsum</legend>
-      @if(mostrarResumen()){<dl class="metadata" aria-label="Información académica seleccionada"><div><dt>Departamento</dt><dd>{{departamentoSeleccionado()?.nombre || 'Sin seleccionar'}}</dd></div><div><dt>Carrera</dt><dd>{{carreraSeleccionada()?.nombre || 'Sin seleccionar'}}</dd></div><div><dt>Pénsum</dt><dd>{{planSeleccionado()?.nombre || 'Sin seleccionar'}}</dd></div></dl>}
+      <legend>Departamento, carrera y plan</legend>
+      @if(mostrarResumen()){<dl class="metadata" aria-label="Información académica seleccionada"><div><dt>Departamento</dt><dd>{{departamentoSeleccionado()?.nombre || 'Sin seleccionar'}}</dd></div><div><dt>Carrera</dt><dd>{{carreraSeleccionada()?.nombre || 'Sin seleccionar'}}</dd></div><div><dt>Plan</dt><dd>{{nombrePlan(planSeleccionado()?.nombre)}}</dd></div></dl>}
       <p>
         @if (administracion()) {
           Selecciona el departamento, la carrera y la versión del plan que corresponden a esta cuenta. Su rol se conserva.
         } @else if(conservarRol()) {
-          Selecciona tu departamento, carrera y pénsum. Al guardar se conserva tu rol actual.
+          Selecciona tu departamento, carrera y plan. Al guardar se conserva tu rol actual.
         } @else {
         Si eres estudiante, elige tu carrera para registrar tu cuenta como Estudiante. Puedes
         continuar como lector dejando la carrera vacía.
@@ -85,7 +85,7 @@ export interface OfertaAcademica {
       </label>
       @if (seleccion()) {
         <label
-          >Pénsum o plan de estudios
+          >Plan de estudios
           <select
             [ngModel]="plan()"
             (ngModelChange)="plan.set($event)"
@@ -93,21 +93,14 @@ export interface OfertaAcademica {
           >
             <option [ngValue]="null">Sin plan seleccionado</option>
             @for (opcion of planes(); track opcion.id) {
-              <option [ngValue]="opcion.id">{{ opcion.nombre }}</option>
+              <option [ngValue]="opcion.id">{{ nombrePlan(opcion.nombre) }}</option>
             }
           </select>
         </label>
         @if (!planes().length) {
           <p>
-            No hay versiones de pénsum registradas para esta carrera. Administración puede
+            No hay planes de estudio registrados para esta carrera. Administración puede
             agregarlas.
-          </p>
-        }
-        @if (planSeleccionado()?.url; as url) {
-          <p>
-            <a [href]="url" target="_blank" rel="noopener noreferrer"
-              >Consultar documento del pénsum ↗</a
-            >
           </p>
         }
       }
@@ -133,6 +126,9 @@ export class CarreraSelector {
   departamentoSeleccionado = computed(() => this.oferta().departamentos.find(d => d.id === this.carreraSeleccionada()?.id_departamento));
   planes = computed(() => this.oferta().planes.filter((p) => p.id_carrera === this.seleccion()));
   planSeleccionado = computed(() => this.planes().find((p) => p.id === this.plan()));
+  nombrePlan(nombre?: string) {
+    return nombre ? nombre.replace(/\bp[eé]nsum\b/gi, 'Plan') : 'Sin seleccionar';
+  }
   carreras = computed(() => {
     const texto = this.normalizar(this.busqueda());
     return this.oferta().carreras.filter(

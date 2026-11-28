@@ -319,3 +319,31 @@
 :host-context([data-theme='dark']) .developer-number {
   color: #b8c7da;
 }
+
+
+.developer-photo {
+  width: 130px;
+  height: 130px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid var(--violet);
+  background: #eee;
+}
+
+.developer-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+
+.developer-description {
+  margin-top: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary, #666);
+  font-size: 0.95rem;
+  text-align: center;
+}
+

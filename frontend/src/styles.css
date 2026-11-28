@@ -411,11 +411,10 @@ app-avatar svg { width: 69%; height: 69%; }
 .footer-institution img {
   display: block;
   width: 76px;
-  height: 76px;
+  height: 96px;
   object-fit: contain;
   flex-shrink: 0;
-  background: #fff;
-  border-radius: 4px;
+  background: transparent;
 }
 
 .footer-links {

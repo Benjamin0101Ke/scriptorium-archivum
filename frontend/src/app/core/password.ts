@@ -1,4 +1,4 @@
-/** Indicador orientativo. Solo la longitud condiciona el registro. */
+/** Indicador orientativo para registro y recuperación. Solo la longitud es obligatoria. */
 export function evaluarPassword(password: string) {
   const longitud = password.length >= 8 && password.length <= 512;
   const simbolos = /[^\p{L}\p{N}\s]/u.test(password);

@@ -2,6 +2,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api';
+import { evaluarPassword } from '../core/password';
 
 @Component({
   selector: 'app-recuperar',
@@ -13,6 +14,7 @@ export class Recuperar {
   correo = this.api.user()?.correo ?? '';
   codigo = '';
   nueva = '';
+  fortalezaPassword() { return evaluarPassword(this.nueva); }
   confirmar = '';
   mostrarContrasenas = false;
   paso = signal<'correo' | 'codigo' | 'listo'>('correo');
@@ -47,6 +49,7 @@ export class Recuperar {
 
   async recuperar() {
     await this.ejecutar(async () => {
+      if (!this.fortalezaPassword().longitud) throw new Error('La contraseña debe tener entre 8 y 512 caracteres.');
       if (this.nueva !== this.confirmar) throw new Error('Las contraseñas nuevas deben coincidir.');
       await this.api.request('/auth/recuperacion/confirmar', 'POST', {
         correo: this.correo,

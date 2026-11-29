@@ -1,4 +1,5 @@
 import { Actualizaciones } from './core/actualizaciones';
+import { crearIdPresencia } from './core/id-presencia';
 import { Component, DestroyRef, effect, HostListener, inject, signal, viewChild, ElementRef } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Api, puedeEnviar } from './core/api';
@@ -28,7 +29,7 @@ export class App {
   navigationOpen = signal(false);
   error = signal('');
   cambiandoTema = signal(false);
-  private sesionPresencia = crypto.randomUUID();
+  private sesionPresencia = crearIdPresencia();
 
   constructor() {
     this.vivo.watch(['perfil','cuentas'],async()=>{

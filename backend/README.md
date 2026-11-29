@@ -23,7 +23,9 @@ La [instalación paso a paso](../docs/INSTALACION-PASO-A-PASO.md) explica el rec
 
 Se necesita Docker Desktop iniciado, .NET 10 y Visual Studio con soporte para ASP.NET Core, o la terminal de .NET. Para la interfaz se necesita Node.js compatible con el CLI fijado en el archivo de bloqueo: `^22.22.3 || ^24.15.0 || >=26.0.0`. Se requiere el SDK de .NET 10, no solo el runtime. También se puede ejecutar desde la terminal de VS Code.
 
-Abrir PowerShell en `backend`. Copiar `.env.example` como `.env` solamente si no existe un archivo privado:
+Si se descargó desde GitHub con **Code → Download ZIP**, extraer primero todo el archivo. Git es opcional para ejecutar el proyecto. Abrir PowerShell en la carpeta `backend` de la copia extraída, usando su ubicación real. Los comandos posteriores `Set-Location .\APIScriptoriumArchivum` parten de `backend`; si ya se está dentro de `APIScriptoriumArchivum`, no repetir ese cambio de carpeta.
+
+Copiar `.env.example` como `.env` solamente si no existe un archivo privado:
 
 ```powershell
 if (!(Test-Path -LiteralPath '.env')) {

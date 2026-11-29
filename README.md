@@ -107,7 +107,9 @@ El [diccionario de datos](backend/documentacion/Diccionario%20de%20datos%20actua
 
 ## Ejecutar en desarrollo
 
-Se necesita Git, Docker Desktop con motor Linux, el **SDK de .NET 10** y Node.js compatible con el Angular CLI fijado en `frontend/package-lock.json`: `^22.22.3 || ^24.15.0 || >=26.0.0`. Visual Studio o VS Code son opcionales si se utilizan las terminales. No hace falta instalar Angular globalmente.
+Se necesita Docker Desktop con motor Linux, el **SDK de .NET 10** y Node.js compatible con el Angular CLI fijado en `frontend/package-lock.json`: `^22.22.3 || ^24.15.0 || >=26.0.0`. Visual Studio o VS Code son opcionales si se utilizan las terminales. No hace falta instalar Angular globalmente. **Git es opcional**: sirve para clonar y actualizar el código, pero no se necesita para ejecutar una copia descargada como ZIP.
+
+Para descargar sin Git, abrir [el repositorio](https://github.com/Benjamin0101Ke/scriptorium-archivum), seleccionar la rama `main` y usar **Code → Download ZIP**. Extraer todo el ZIP antes de continuar. La carpeta suele llamarse `scriptorium-archivum-main`; utilizar siempre su ubicación real. Abrir una terminal dentro de su carpeta `backend` para los pasos del backend y otra dentro de `frontend` para Angular. La [guía de instalación](docs/INSTALACION-PASO-A-PASO.md) explica ambas opciones de descarga y desde qué carpeta ejecutar cada comando.
 
 1. Copiar `backend/.env.example` como `backend/.env` si no existe un archivo privado. Completar las contrasenas y los datos de correo siguiendo los comentarios de la plantilla.
 2. En `backend`, ejecutar `docker compose -f docker-compose.yml -p scriptorium-archivum up -d postgres pgadmin`. Esto inicia PostgreSQL y pgAdmin. Si la instalación ya existe con otro nombre de proyecto Compose, conservá ese nombre para utilizar sus volúmenes.

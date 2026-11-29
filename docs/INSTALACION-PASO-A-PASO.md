@@ -4,7 +4,7 @@ La instalación se ejecuta en localhost. Docker Compose inicia PostgreSQL 17 y p
 
 ## 1. Herramientas y espacio de práctica
 
-Instalar [Git](https://git-scm.com/downloads/win), [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), el [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) y [Node.js](https://nodejs.org/en/download). El runtime de .NET por sí solo no permite compilar. Visual Studio o VS Code son opcionales: también se puede usar la terminal.
+Instalar [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), el [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) y [Node.js](https://nodejs.org/en/download). El runtime de .NET por sí solo no permite compilar. Visual Studio o VS Code son opcionales: también se puede usar la terminal. **Git no es obligatorio si se descarga el proyecto como ZIP**. Instalar [Git](https://git-scm.com/downloads/win) únicamente si se utilizarán sus comandos para clonar, actualizar o publicar código.
 
 El Angular CLI fijado en el archivo de bloqueo acepta Node `^22.22.3 || ^24.15.0 || >=26.0.0`; elegí una versión compatible con soporte. `npm ci` instala el CLI del proyecto: no se necesita instalar Angular globalmente.
 
@@ -13,7 +13,6 @@ Un usuario nuevo de Windows puede conservar acceso a programas instalados para t
 Abrir Docker Desktop y comprobar en PowerShell:
 
 ```powershell
-git --version
 docker version
 docker compose version
 dotnet --list-sdks
@@ -25,11 +24,33 @@ Docker debe mostrar Client y Server, y .NET debe listar un SDK 10. Si el motor t
 
 ## 2. Obtener el proyecto y preparar el archivo privado
 
-Para una instalación nueva:
+### Opción A: descargar ZIP, sin Git
+
+1. Abrir [el repositorio en GitHub](https://github.com/Benjamin0101Ke/scriptorium-archivum) y seleccionar la rama `main`.
+2. Pulsar **Code → Download ZIP** y extraer todo su contenido. No ejecutar los comandos dentro del archivo comprimido.
+3. Abrir la carpeta extraída, normalmente `scriptorium-archivum-main`, y después su carpeta `backend`. Abrir PowerShell en esa carpeta, o entrar utilizando su ruta real. Por ejemplo, si se extrajo directamente en Descargas:
 
 ```powershell
+Set-Location "C:\Users\benja\Downloads\scriptorium-archivum-main\backend"
+```
+
+Cambiar el usuario y la ubicación del ejemplo según dónde se haya extraído. No hace falta ejecutar `git clone` ni instalar Git para esta opción.
+
+### Opción B: clonar con Git, opcional
+
+Con Git instalado, abrir PowerShell en la carpeta donde se desea guardar el proyecto:
+
+```powershell
+git --version
 git clone --branch main https://github.com/Benjamin0101Ke/scriptorium-archivum.git
 Set-Location scriptorium-archivum/backend
+```
+
+### Preparar la configuración, para ambas opciones
+
+Desde la carpeta `backend` obtenida con cualquiera de las dos opciones:
+
+```powershell
 if (!(Test-Path -LiteralPath '.env')) {
     Copy-Item -LiteralPath '.env.example' -Destination '.env'
 }
@@ -138,7 +159,13 @@ docker compose -f docker-compose.yml -p scriptorium-archivum start
 
 Volver a iniciar la API y Angular por separado. Docker de Windows y Docker de Debian son instalaciones independientes: no sincronizan sus bases por compartir el mismo código.
 
-Para actualizar la copia, detener las escrituras, revisar `git status`, guardar los cambios propios y respaldar los datos. Si no hay conflictos ni una historia divergente, `git pull --ff-only origin main` incorpora el código actual. Si falla, resolver la situación sin descartar trabajo. Instalar dependencias cuando cambien los archivos de paquetes y comprobar las actualizaciones SQL necesarias; un reinicio no las aplica. No utilizar `down -v` sobre una instalación que se desea conservar: elimina sus volúmenes.
+Antes de actualizar la copia, detener las escrituras, guardar los cambios propios y respaldar la base y los documentos. Conservar el `.env` privado, las rutas configuradas, el nombre del proyecto Compose y sus volúmenes.
+
+Si se descargó por ZIP, descargar y extraer el ZIP nuevo en otra carpeta para comparar los archivos. Incorporar los cambios de código en la instalación existente conservando los cambios propios necesarios; no sustituir el `.env`, borrar `storage/trabajos` ni iniciar otra base como si fuera una instalación nueva. Los comandos `git pull` no se utilizan en una descarga ZIP.
+
+Si se clonó con Git, revisar `git status`. Si no hay conflictos ni una historia divergente, `git pull --ff-only origin main` incorpora el código actual. Si falla, resolver la situación sin descartar trabajo.
+
+En ambos casos, instalar dependencias cuando cambien los archivos de paquetes y comprobar las actualizaciones SQL necesarias; un reinicio no las aplica. No utilizar `down -v` sobre una instalación que se desea conservar: elimina sus volúmenes.
 
 El repositorio comparte código, estructura SQL y ejemplos de configuración. Los `.env` reales, credenciales, documentos de usuarios, respaldos y materiales personales de estudio permanecen fuera del repositorio.
 

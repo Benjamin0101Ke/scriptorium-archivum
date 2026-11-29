@@ -2,6 +2,9 @@ INSTRUCCIONES DEL BACKEND
 
 1. PREPARAR
 
+Se puede descargar desde GitHub con Code > Download ZIP y extraer todo
+Git es opcional y no se necesita para ejecutar la copia descargada como ZIP
+Abrir PowerShell en la carpeta backend de la ubicacion donde se extrajo
 Docker Desktop debe estar iniciado y el equipo debe tener .NET 10
 Copiar .env.example como .env solo si no existe un archivo privado
 Completar las contrasenas de PostgreSQL y pgAdmin

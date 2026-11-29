@@ -10,7 +10,7 @@ Se necesitan Node.js y npm. El CLI fijado en el archivo de bloqueo acepta Node `
 
 Los servicios del backend deben estar activos. La [guía del backend](../backend/README.md) explica cómo iniciarlos.
 
-Desde la carpeta `frontend`:
+Si se descargó el repositorio como ZIP, extraerlo por completo antes de continuar. No hace falta instalar Git para ejecutar esa copia. Abrir una terminal en la carpeta `frontend` de la ubicación extraída y ejecutar:
 
 ```powershell
 npm.cmd ci

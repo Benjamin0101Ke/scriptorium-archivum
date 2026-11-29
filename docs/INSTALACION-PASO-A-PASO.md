@@ -2,6 +2,8 @@
 
 La instalación se ejecuta en localhost. Docker Compose inicia PostgreSQL 17 y pgAdmin. La API ASP.NET Core se ejecuta desde Visual Studio o con `dotnet run`. Angular se inicia por separado y consume la API mediante HttpClient y un proxy local.
 
+Si las herramientas ya están instaladas, se puede seguir directamente [el arranque con Docker Desktop, .NET 10 y Node.js instalados](ARRANQUE-CON-HERRAMIENTAS-INSTALADAS.md), que reúne los comandos desde la preparación del `.env` hasta abrir Angular.
+
 ## 1. Herramientas y espacio de práctica
 
 Instalar [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), el [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) y [Node.js](https://nodejs.org/en/download). El runtime de .NET por sí solo no permite compilar. Visual Studio o VS Code son opcionales: también se puede usar la terminal. **Git no es obligatorio si se descarga el proyecto como ZIP**. Instalar [Git](https://git-scm.com/downloads/win) únicamente si se utilizarán sus comandos para clonar, actualizar o publicar código.

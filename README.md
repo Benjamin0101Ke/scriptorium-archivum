@@ -107,6 +107,8 @@ El [diccionario de datos](backend/documentacion/Diccionario%20de%20datos%20actua
 
 ## Ejecutar en desarrollo
 
+Si ya tenés **Docker Desktop, el SDK de .NET 10 y Node.js instalados**, seguí [los pasos de arranque con las herramientas instaladas](docs/ARRANQUE-CON-HERRAMIENTAS-INSTALADAS.md). Incluyen preparar el `.env`, iniciar PostgreSQL, ejecutar la API y abrir Angular, indicando desde qué carpeta ejecutar cada comando.
+
 Se necesita Docker Desktop con motor Linux, el **SDK de .NET 10** y Node.js compatible con el Angular CLI fijado en `frontend/package-lock.json`: `^22.22.3 || ^24.15.0 || >=26.0.0`. Visual Studio o VS Code son opcionales si se utilizan las terminales. No hace falta instalar Angular globalmente. **Git es opcional**: sirve para clonar y actualizar el código, pero no se necesita para ejecutar una copia descargada como ZIP.
 
 En Windows, Docker Desktop con WSL 2 necesita la característica **Plataforma de máquina virtual**. Si el instalador indica que falta `Virtual Machine Platform`, cerrarlo, abrir PowerShell **como administrador**, ejecutar `wsl --install --no-distribution`, esperar a que termine y reiniciar Windows. Después volver a ejecutar el instalador y abrir Docker Desktop. Antes de iniciar PostgreSQL, `docker version` debe mostrar **Client y Server**. La [guía de instalación](docs/INSTALACION-PASO-A-PASO.md) incluye los pasos y las comprobaciones.

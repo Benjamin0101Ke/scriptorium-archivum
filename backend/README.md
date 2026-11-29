@@ -116,7 +116,7 @@ Conservar el nombre del proyecto Compose, volumenes y carpeta de archivos. Reali
 
 El [procedimiento de respaldo y restauracion](pruebas/RESPALDO.txt) explica como copiar la base y sus archivos durante la misma pausa. Las pruebas de restauracion se realizan en una copia aislada con `SMTP_HABILITADO=false`.
 
-Los datos de `datos-prueba.sql` son opcionales y se cargan solo en una base de practica sin usuarios ni fichas. La [prueba guiada](pruebas/PRUEBA-GUIADA.txt) y la coleccion de Postman permiten comprobar la API.
+Los datos de `datos-prueba.sql` son opcionales y se cargan solo en una base de practica sin usuarios ni fichas. La [coleccion de Postman](pruebas/Scriptorium.postman_collection.json) permite comprobar las rutas de la API.
 
 ## 8. Detener y continuar
 

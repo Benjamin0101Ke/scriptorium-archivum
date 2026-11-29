@@ -33,7 +33,7 @@ Guardar controles conservando la decisión existente se anuncia como actualizaci
 5. Pulsá **Guardar docente**.
 6. Los próximos eventos del trabajo llegarán al docente elegido. La asignación se guarda en `usuarios.id_docente`.
 
-Cambiar esa asignación no vuelve a enviar el historial anterior. La asignación tampoco permite al docente publicar ni sustituye la revisión académica que se defina para futuras entregas.
+Cambiar esa asignación no vuelve a enviar el historial anterior. La asignación permite revisar las entregas de sus alumnos, pero no concede permiso de publicación. Las nuevas revisiones docentes se guardan en `revisiones`.
 
 ## Registro y entrega
 
@@ -43,7 +43,7 @@ Cambiar esa asignación no vuelve a enviar el historial anterior. La asignación
 - **Roles → Consultar actividad**: últimas 200 actuaciones.
 - **Roles → Actualizar correos**: últimos 100 correos operativos, solo para Administración.
 
-La acción y su aviso se guardan en la misma transacción de PostgreSQL. Si falla SMTP, el trabajo sigue guardado y el aviso queda pendiente. Los reintentos son automáticos, con esperas crecientes y un máximo de cinco intentos. La cola permanece al reiniciar Docker. Las reservas abandonadas por una interrupción vuelven a procesarse al vencer un minuto.
+La acción y su aviso se guardan en la misma transacción de PostgreSQL. Si falla SMTP, el trabajo sigue guardado y el aviso queda pendiente. Los reintentos son automáticos, con esperas crecientes y un máximo de cinco intentos. La cola persistida permanece al reiniciar la API o el contenedor de PostgreSQL. Las reservas abandonadas por una interrupción vuelven a procesarse al vencer un minuto.
 
 **Enviado** significa que SMTP aceptó el mensaje: no garantiza que Gmail lo coloque en la bandeja principal. Revisá también Spam. Si SMTP acepta un mensaje justo antes de una interrupción y no alcanza a confirmarse en PostgreSQL, el reintento podría producir un duplicado. El sistema prioriza conservar el aviso.
 
@@ -57,45 +57,46 @@ Los códigos no se copian al buzón del programa, a la cola de avisos ni a la bi
 
 ![Ejemplo visual con un código ficticio](evidencia/correo-recuperacion-ejemplo.png)
 
-## Configuración privada
+## Configuración privada y ejecución local
 
-La configuración SMTP sigue en `backend/.env`, que no se sube a GitHub. La plantilla pública `.env.example` tiene campos vacíos.
+PostgreSQL y pgAdmin se inician con Compose. La API se ejecuta desde Visual Studio o con `dotnet run`, y lee el archivo privado indicado mediante `ArchivoEntorno`. La [instalación paso a paso](INSTALACION-PASO-A-PASO.md) explica el arranque en localhost.
 
-- `SMTP_AVISOS`: buzón que recibe registros y accesos. Vacío usa el remitente `SMTP_FROM`.
-- `SMTP_AVISOS_ACCESO=true`: avisa cada inicio de sesión correcto. `false` conserva el registro en PostgreSQL y evita esos correos; los registros nuevos siguen notificándose.
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS`, `SMTP_FROM`, `SMTP_USER`, `SMTP_PASSWORD`: transporte existente.
+Preparar `backend/.env` a partir de `.env.example` y completar sus campos sin publicar el archivo real:
 
-Con SMTP real, los destinatarios ficticios terminados en `.test` o `.invalid` aparecen como **Omitido**. No se intenta enviarlos a Internet. Con Mailpit sí se envían al buzón local para poder probarlos. Un acceso de una cuenta ficticia puede generar un aviso al buzón real del programa si los avisos de acceso están activos.
+| Campo | Uso |
+| --- | --- |
+| `SMTP_HABILITADO` | `true` activa el envío; `false` permite ejecutar la API sin enviarlo |
+| `SMTP_HOST` | Servidor SMTP; para Gmail, `smtp.gmail.com` |
+| `SMTP_PORT` | Puerto del servidor; para Gmail, `587` |
+| `SMTP_TLS` | `true` para la conexión SMTP con credenciales |
+| `SMTP_FROM` | Dirección del remitente |
+| `SMTP_USER` | Cuenta que se autentica en el servidor |
+| `SMTP_PASSWORD` | Contraseña de aplicación del correo |
+| `SMTP_AVISOS` | Buzón de registros y accesos; vacío utiliza `SMTP_FROM` |
+| `SMTP_AVISOS_ACCESO` | Activa o desactiva los avisos de inicio de sesión correcto |
 
-Después de cambiar el `.env`, desde `backend`:
+La API local se conecta al servidor SMTP configurado para entregar mensajes. Las credenciales no se colocan en Angular ni se envían al navegador. Los destinatarios ficticios terminados en `.test` o `.invalid` se omiten con SMTP externo y no permiten comprobar recepción real. Un acceso de una cuenta ficticia puede generar un aviso al buzón real del programa si los avisos de acceso están activos.
+
+Después de cambiar el archivo privado, detener y volver a iniciar la API desde Visual Studio o, en su carpeta de proyecto:
 
 ```powershell
-docker compose -p scriptorium-integracion up -d --no-deps api
+dotnet run --launch-profile http
 ```
 
-## Instalar esta actualización en otra computadora
+No iniciar otra API si la anterior sigue usando el puerto 3000. Cambiar estos campos no requiere reconstruir un contenedor de API.
 
-En una base nueva, `sql-init/12_avisos_y_docentes.sql` se ejecuta junto con los demás scripts al crear el volumen. En una base existente aplicá primero las migraciones anteriores y después, desde `backend`:
+## Base nueva o existente
 
-```powershell
-$OutputEncoding = [Text.UTF8Encoding]::new($false)
-Get-Content -LiteralPath '.\sql-init\12_avisos_y_docentes.sql' -Raw -Encoding utf8 |
-    docker compose -p scriptorium-integracion exec -T postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d scriptorium_archivum
-if ($LASTEXITCODE -ne 0) { throw 'No se pudo aplicar la migración de avisos.' }
-docker compose -p scriptorium-integracion up -d --build --no-deps api
-```
+En una base nueva, los SQL de `backend/sql-init` crean la estructura al inicializar un volumen vacío. Para una base existente, realizar un respaldo, pausar las escrituras y aplicar únicamente los SQL pendientes en orden de número y nombre. La [guía del backend](../backend/README.md) describe esta distinción.
 
-No borres volúmenes para aplicar esta actualización. Los avisos comienzan con las operaciones nuevas; no se generan correos retrospectivos por todos los usuarios y trabajos existentes.
+Los avisos comienzan con las operaciones nuevas; no se generan mensajes retrospectivos para todos los usuarios y trabajos. La configuración `configuracion_correo_bitacora` controla una copia institucional adicional de bitácora; no guarda las credenciales SMTP y está deshabilitada al crear la base.
 
-## Cómo comprobarlo
+## Comprobar el envío
 
-1. Registrá una cuenta nueva con un correo que puedas consultar. Debe llegar la bienvenida y el programa recibirá el registro.
-2. Cerrá sesión e ingresá de nuevo. El programa recibe el aviso de acceso.
-3. Administración asigna un docente al alumno. Ambos reciben la asignación.
-4. El alumno envía un PDF. Él, el docente y Biblioteca reciben la confirmación.
-5. Biblioteca revisa el trabajo y guarda sus controles. El alumno y el docente reciben la actualización; una nueva decisión incluye su motivo.
-6. Al publicarlo, verificá su presencia en el catálogo y el aviso de publicación.
-7. En Administración actualizá **Correos automáticos** para comprobar destinatarios y estado.
-8. Pedí recuperación de contraseña. El código debe llegar únicamente a la cuenta que lo solicitó, dentro de la plantilla con logo.
+1. Habilitar SMTP y utilizar una cuenta con un buzón real controlado.
+2. Registrar la cuenta, cerrar sesión y volver a ingresar. Revisar el buzón de la cuenta y el buzón del programa según la acción.
+3. Asignar un docente y completar un envío con cuentas de prueba autorizadas. Comprobar los destinatarios del evento en Administración.
+4. Consultar los estados de correo y su historial de intentos. **Enviado** confirma la aceptación del servidor SMTP; la recepción se comprueba en el buzón, incluido Spam.
+5. Solicitar recuperación y comprobar que el código llega únicamente a la cuenta solicitante. Utilizarlo dentro de los diez minutos y verificar que no se reutiliza.
 
-La prueba local inicial cubrió el ciclo completo con Mailpit, comprobó que un rechazo no genera correos de éxito, verificó el logo CID y el código de un solo uso, y retiró su trabajo ficticio al terminar. La prueba de fallo controlado aparece identificada como **[PRUEBA] Fallo controlado**: usa un destinatario inválido a propósito para comprobar el límite de cinco intentos.
+No copiar contraseñas, códigos reales, cookies ni mensajes privados a la documentación. Para probar fallos y reintentos, utilizar una instalación aislada y conservar el historial de cada ciclo. Un reenvío autorizado abre otro ciclo; no borra los intentos anteriores.

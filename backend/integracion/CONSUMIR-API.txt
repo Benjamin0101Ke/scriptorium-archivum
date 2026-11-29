@@ -115,7 +115,7 @@ POST /api/auth/recuperacion/confirmar
 
 Recibe correo, codigo y nueva
 El codigo dura diez minutos y solo sirve una vez
-La prueba completa esta en ../pruebas/PRUEBA-GUIADA.txt
+La configuracion SMTP y su comprobacion estan en ../../docs/AVISOS-CORREO.md
 
 COMO LEER LAS RUTAS
 
@@ -214,7 +214,7 @@ POST /api/admin/trabajos/{id}/referencia
 Vista previa autenticada. Si responde 404 después de una sustitución, recarga la ficha antes de verificar
 GET /api/admin/trabajos/{id}/pdf?ejemplar={ejemplar_id}
 
-Ejemplo de campos (../pruebas/PRUEBA-GUIADA.txt). El detalle devuelve decision.fecha y decision.responsable
+Los campos de controles se definen en APIScriptoriumArchivum/Dtos/FichaDtos.cs. El detalle devuelve decision.fecha y decision.responsable
 PUT /api/admin/trabajos/{id}/controles
 
 Publicar el ejemplar que cumple sus controles y permisos

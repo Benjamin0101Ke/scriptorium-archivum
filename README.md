@@ -151,7 +151,6 @@ Un resultado local no acredita por sí solo disponibilidad de una instalación r
 - [Contrato de la API](backend/integracion/CONSUMIR-API.txt)
 - [Respaldo y restauracion](backend/pruebas/RESPALDO.txt)
 - [Diccionario y diagramas](backend/documentacion/)
-- [Guia de defensa](docs/defensa/Guia-defensa-Scriptorium-Archivum.pdf)
 
 ## Configuración y datos privados
 

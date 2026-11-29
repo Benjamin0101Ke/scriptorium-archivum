@@ -22,7 +22,7 @@ Este resguardo permite inspeccionar valores y preparar una recuperación selecti
 
 El inicializador de PostgreSQL ejecuta todos los SQL ordenados y aplica la depuración al final. Los scripts anteriores son antecedentes de migración; el resultado vigente contiene 30 tablas públicas, 224 columnas de tablas, 55 claves foráneas y una vista. El esquema privado de respaldo se contabiliza por separado.
 
-Los diagramas y el diccionario PDF aún describen el esquema previo. Deben sustituirse por los editables o exportaciones corregidos antes de presentar esos documentos como descripción del esquema depurado.
+Los diagramas, sus editables de Draw.io y el diccionario PDF describen las 30 tablas y 224 columnas del esquema activo. El diccionario incluye las 55 claves foráneas, los 64 índices, la vista, las funciones, los procedimientos y los triggers.
 
 ## Prueba reproducible
 

@@ -31,16 +31,16 @@ También se retiran nueve columnas sin lectura, escritura ni regla funcional act
 | Tabla | Finalidad y evidencia | Dependencias que conservar |
 | --- | --- | --- |
 | `solicitudes` | Flujo académico de solicitudes; `sql-init/02_crear_tablas.sql` la declara reservada. No representa el envío actual de PDF, que trabaja con `trabajos` y `entregas`. | Relaciones con usuarios, catálogos y entidades que referencian la solicitud. |
-| `observaciones` | Observaciones estructuradas y respuestas, reservadas en el mismo SQL. Las observaciones docentes actuales se guardan como motivo de una `revision`. | Relaciones con solicitudes y responsables. |
+| `observaciones` | Observaciones estructuradas y respuestas, reservadas en el mismo SQL. Las observaciones docentes actuales se guardan como motivo de una `revision`. | Relaciones con revisiones y responsables. |
 | `distinciones_destacado` | Selección editorial con criterio, responsable y vigencia, reservada en el mismo SQL. Las estrellas actuales son favoritos, no distinciones. | Relaciones con trabajo y responsable. |
 
-La columna `usuarios.proveedor_identidad` está reservada expresamente para integración de identidad (diccionario, página 45). No debe clasificarse como innecesaria por no participar en la autenticación actual.
+La columna `usuarios.proveedor_identidad` está reservada expresamente para integración de identidad (diccionario, sección de usuarios). No debe clasificarse como innecesaria por no participar en la autenticación actual.
 
 ## 4. Referencias a fase futura
 
 En `sql-init/02_crear_tablas.sql`, el comentario inmediatamente anterior a `CREATE TABLE public.notificaciones` describía toda la tabla como futura. Se corrigió: `Datos/Avisos.cs`, método de registro de avisos, ejecuta `c.Notificaciones.Add(...)` para trabajos. La bandeja de lectura, el marcado de `fecha_lectura` y los avisos de solicitudes no tienen un flujo completo implementado; no debe presentarse todo ese módulo como terminado.
 
-Las reservas de solicitudes y observaciones siguen siendo pertinentes en los editables DER (entidades `entity_solicitudes`, `entity_observaciones`), modelo relacional (`tbl_solicitudes`, `tbl_observaciones`) y diccionario (páginas 39 y 23). No requieren eliminar la indicación de fase futura. El diccionario, página 37, describe correctamente `revisiones_docentes` como histórico. Los documentos bajo `docs/historico/` describen un alcance histórico y no son la especificación vigente.
+Las reservas de solicitudes y observaciones siguen siendo pertinentes en los editables DER (entidades `entity_solicitudes`, `entity_observaciones`), modelo relacional (`tbl_solicitudes`, `tbl_observaciones`) y diccionario (secciones de solicitudes y observaciones). No requieren eliminar la indicación de fase futura. El diccionario, sección de revisiones_docentes, describe correctamente `revisiones_docentes` como histórico. Los documentos bajo `docs/historico/` describen un alcance histórico y no son la especificación vigente.
 
 ## 5. Tablas con operaciones actuales
 
@@ -88,4 +88,4 @@ El bloque inicial del SQL 19 inserta desde `revisiones_docentes` y evita duplica
 
 Aplicar solamente el SQL 22 a una base existente después de guardar y validar un respaldo completo. La eliminación no se ejecuta automáticamente al iniciar la API. Completar las pruebas de módulos implementados con datos aislados y sin enviar correos reales. Si se aprueba retirar alguna estructura, preparar primero una migración conservadora, revisar claves foráneas y rutinas, respaldar los datos y probar restauración. No ejecutar scripts de creación desde cero sobre una base existente.
 
-Los diagramas y el diccionario PDF provistos describen el esquema previo de 34 tablas. Su sustitución permanece pendiente de los editables/exportaciones corregidos; no son una representación exacta del esquema después del SQL 22.
+Los diagramas, los editables de Draw.io y el diccionario PDF describen las 30 tablas del esquema activo después del SQL 22. El diccionario documenta las 224 columnas, 55 claves foráneas, 64 índices, una vista, cinco funciones, tres procedimientos y dos triggers.

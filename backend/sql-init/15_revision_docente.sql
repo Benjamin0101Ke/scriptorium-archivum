@@ -8,7 +8,8 @@ ALTER TABLE public.revisiones
         ambito_revision <> 'Revisión docente'
         OR fecha_cierre IS NULL
         OR (
-            resultado IN ('Conforme', 'Requiere cambios')
+            resultado IS NOT NULL
+            AND resultado IN ('Conforme', 'Requiere cambios')
             AND motivo_decision IS NOT NULL
             AND char_length(btrim(motivo_decision)) BETWEEN 10 AND 5000
         )

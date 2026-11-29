@@ -1,7 +1,10 @@
-import {DestroyRef,Injectable,signal} from '@angular/core';
+import {DestroyRef,Injectable,inject,signal} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {firstValueFrom} from 'rxjs';
 import {settings} from './settings';
 @Injectable({providedIn:'root'})
 export class Actualizaciones {
+  private readonly http=inject(HttpClient);
   conectado=signal(false);
   private listeners=new Set<{areas:string[];callback:()=>void|Promise<void>}>();
   private pendientes=new Set<string>();
@@ -27,9 +30,10 @@ export class Actualizaciones {
     if(document.hidden||!navigator.onLine||this.consultando)return;
     this.consultando=true;
     try{
-      const response=await fetch(settings.apiUrl+'/cambios/estado',{credentials:'include',cache:'no-store',signal:AbortSignal.timeout(8000)});
-      if(!response.ok)return;
-      const actual=await response.json() as {inicio:string;versiones:Record<string,number>};
+      const actual=await firstValueFrom(this.http.get<{inicio:string;versiones:Record<string,number>}>(
+        settings.apiUrl+'/cambios/estado',
+        {withCredentials:false,headers:{'Cache-Control':'no-cache'},timeout:8000},
+      ));
       if(!actual.inicio||!actual.versiones)return;
       const anterior=this.estado;this.estado=actual;
       if(Date.now()-this.ultimoEvento<8000)return;

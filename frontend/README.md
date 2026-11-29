@@ -2,6 +2,8 @@
 
 La interfaz Angular permite consultar el catálogo, gestionar favoritos, enviar trabajos y acceder a los paneles según el rol de la cuenta. La API comprueba los permisos y guarda los cambios en PostgreSQL.
 
+Las peticiones a la API utilizan `HttpClient`, registrado mediante `provideHttpClient(withXhr())`. El servicio `Api` convierte sus observables con `firstValueFrom` para conservar los métodos asíncronos que consumen los componentes. Gestiona JSON, archivos `FormData`, descargas PDF, cargas por partes y errores HTTP. Las cookies de sesión se envían al mismo origen mediante `/api`, tanto con el proxy local como en producción. El sondeo de cambios también utiliza `HttpClient`; los eventos del servidor mantienen su conexión `EventSource`.
+
 ## Iniciar con la API local
 
 Los servicios del backend deben estar activos. La [guía del backend](../backend/README.md) explica cómo iniciarlos.

@@ -10,6 +10,27 @@ El Angular CLI fijado en el archivo de bloqueo acepta Node `^22.22.3 || ^24.15.0
 
 Un usuario nuevo de Windows puede conservar acceso a programas instalados para todos los usuarios; no equivale a un Windows limpio. Para practicar el proyecto desde cero se puede utilizar otra carpeta, otro nombre de proyecto Compose, volúmenes nuevos y puertos libres. Una máquina virtual permite probar también una instalación limpia de herramientas, pero Docker Desktop dentro de una VM tiene [requisitos adicionales](https://docs.docker.com/desktop/setup/vm-vdi/).
 
+### Preparar WSL 2 y resolver el error de instalación de Docker
+
+Si el instalador muestra **Installation failed** porque falta **Virtual Machine Platform** (Plataforma de máquina virtual), la característica de Windows todavía no está habilitada. Una instalación de Docker solo para el usuario no puede habilitarla sin permisos de administrador.
+
+1. Cerrar el instalador de Docker Desktop.
+2. Buscar **PowerShell** en Inicio, pulsar el botón derecho y elegir **Ejecutar como administrador**. Aceptar la solicitud de Windows o utilizar una cuenta administradora.
+3. Ejecutar este comando desde cualquier carpeta y esperar a que termine:
+
+   ```powershell
+   wsl --install --no-distribution
+   ```
+
+4. Guardar el trabajo y **reiniciar Windows** para aplicar las características.
+5. Volver a ejecutar el instalador de Docker Desktop. Al terminar, abrir Docker y utilizar el motor de contenedores Linux con WSL 2.
+
+`--no-distribution` instala WSL sin agregar una distribución como Ubuntu; Docker administra su propio entorno. Consultar los [comandos oficiales de WSL](https://learn.microsoft.com/en-us/windows/wsl/basic-commands) y los [requisitos de Docker para Windows](https://docs.docker.com/desktop/setup/install/windows-install/).
+
+Si Docker solicita actualizar WSL, ejecutar `wsl --update` en PowerShell como administrador y volver a abrir Docker. Si informa que la virtualización está deshabilitada, comprobar **Administrador de tareas → Rendimiento → CPU → Virtualización**; si aparece deshabilitada, habilitarla en BIOS/UEFI siguiendo las instrucciones del fabricante de la laptop.
+
+### Comprobar las herramientas
+
 Abrir Docker Desktop y comprobar en PowerShell:
 
 ```powershell
@@ -173,6 +194,7 @@ El repositorio comparte código, estructura SQL y ejemplos de configuración. Lo
 
 | Síntoma | Comprobación |
 | --- | --- |
+| El instalador indica que falta Virtual Machine Platform | Seguir la preparación de WSL 2 de esta guía: PowerShell como administrador, `wsl --install --no-distribution`, reiniciar Windows y repetir la instalación de Docker. |
 | Docker no muestra Server | Abrir Docker Desktop y esperar al motor Linux. |
 | Puerto ocupado | Identificar el proceso o contenedor antes de cambiar de puerto o de instalación. |
 | Falla la clave de PostgreSQL | La clave de un volumen ya creado debe coincidir con la configuración privada de la API. |

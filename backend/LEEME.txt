@@ -6,6 +6,12 @@ Se puede descargar desde GitHub con Code > Download ZIP y extraer todo
 Git es opcional y no se necesita para ejecutar la copia descargada como ZIP
 Abrir PowerShell en la carpeta backend de la ubicacion donde se extrajo
 Docker Desktop debe estar iniciado y el equipo debe tener .NET 10
+Si el instalador de Docker indica que falta Virtual Machine Platform:
+Cerrar el instalador y abrir PowerShell como administrador
+Ejecutar: wsl --install --no-distribution
+Esperar a que termine, reiniciar Windows y repetir la instalacion de Docker
+Abrir Docker Desktop y comprobar que docker version muestre Client y Server
+Ver docs/INSTALACION-PASO-A-PASO.md para los detalles de WSL 2
 Copiar .env.example como .env solo si no existe un archivo privado
 Completar las contrasenas de PostgreSQL y pgAdmin
 Los comentarios de la plantilla explican cada campo

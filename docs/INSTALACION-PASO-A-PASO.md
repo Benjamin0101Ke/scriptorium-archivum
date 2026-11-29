@@ -113,7 +113,7 @@ Abrir `http://localhost:5052` e ingresar con `PGADMIN_DEFAULT_EMAIL` y `PGADMIN_
 | Usuario | `postgres` |
 | Contraseña | El valor privado de `POSTGRES_PASSWORD` |
 
-pgAdmin comparte la red de Compose con PostgreSQL, por eso usa `postgres:5432`. La API y los clientes ejecutados directamente en Windows usan `localhost:5433` con los valores de ejemplo. La contraseña de pgAdmin y la de PostgreSQL son distintas.
+pgAdmin comparte la red de Compose con PostgreSQL, por eso usa `postgres:5432`. La API y los clientes ejecutados directamente en Windows usan `localhost:5433` con los valores de ejemplo. pgAdmin y PostgreSQL tienen credenciales independientes: cada acceso utiliza su variable correspondiente, aunque en una práctica local se haya elegido el mismo texto para ambas contraseñas.
 
 ## 5. Configurar e iniciar la API
 
@@ -151,6 +151,8 @@ npm.cmd start -- --configuration integration --host localhost --port 4300
 Abrir `http://localhost:4300` y mantener ambas terminales abiertas. `127.0.0.1` es la dirección local de la misma computadora. El proxy de `frontend/proxy.conf.json` reenvía `/api` hacia la API del puerto 3000. Si cambia ese puerto, ajustar el proxy y reiniciar Angular.
 
 La configuración `integration` usa la API real. El modo `demo` utiliza datos simulados y no sirve para comprobar PostgreSQL. No se necesita Live Server para iniciar Angular.
+
+Para abrir desde un celular en el mismo Wi-Fi, seguir [el apartado de acceso por red local](ARRANQUE-CON-HERRAMIENTAS-INSTALADAS.md#7-abrir-desde-el-celular-en-el-mismo-wi-fi). Requiere iniciar Angular con `--host 0.0.0.0` y utilizar la IPv4 de la laptop, no `localhost` en el teléfono.
 
 ## 7. Cuentas para practicar y primer acceso
 
@@ -198,6 +200,10 @@ El repositorio comparte código, estructura SQL y ejemplos de configuración. Lo
 | --- | --- |
 | El instalador indica que falta Virtual Machine Platform | Seguir la preparación de WSL 2 de esta guía: PowerShell como administrador, `wsl --install --no-distribution`, reiniciar Windows y repetir la instalación de Docker. |
 | Docker no muestra Server | Abrir Docker Desktop y esperar al motor Linux. |
+| Compose indica POSTGRES_PASSWORD o PGADMIN_DEFAULT_PASSWORD sin valor | Crear `.env` desde `.env.example` dentro de `backend`, completar ambas variables y guardar el archivo sin extensión `.txt`. |
+| Angular muestra ECONNREFUSED 127.0.0.1:3000 | Iniciar la API en otra terminal y comprobar su perfil `http`; revisar sus errores antes de continuar. |
+| El celular no abre localhost:4300 | `localhost` es el propio celular. Utilizar la IPv4 Wi-Fi de la laptop y el arranque de Angular para red local. |
+| En la IP de la laptop carga el fondo pero queda en blanco | Actualizar la corrección de presencia de `app.ts` e `id-presencia.ts`, reiniciar Angular y revisar la consola si persiste. |
 | Puerto ocupado | Identificar el proceso o contenedor antes de cambiar de puerto o de instalación. |
 | Falla la clave de PostgreSQL | La clave de un volumen ya creado debe coincidir con la configuración privada de la API. |
 | La API funciona, Angular falla | Probar primero `http://localhost:3000/api/carreras` y luego `http://localhost:4300/api/carreras`; revisar el proxy. |

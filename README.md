@@ -128,6 +128,8 @@ Para descargar sin Git, abrir [el repositorio](https://github.com/Benjamin0101Ke
 
 Abrir [la aplicación local](http://localhost:4300/). `npm ci` instala las dependencias del archivo de bloqueo y `npm start` inicia Angular. El proxy reenvía `/api` al puerto 3000 de la API. Mantené abiertas las terminales de API y Angular. La guía completa explica los directorios, comandos y comprobaciones de cada paso.
 
+Para probar desde el celular, seguir [el acceso desde el mismo Wi-Fi](docs/ARRANQUE-CON-HERRAMIENTAS-INSTALADAS.md#7-abrir-desde-el-celular-en-el-mismo-wi-fi): iniciar Angular con `--host 0.0.0.0` y abrir la IPv4 Wi-Fi de la laptop con puerto 4300. `localhost` en el celular apunta al propio teléfono. Si Angular muestra `ECONNREFUSED 127.0.0.1:3000`, revisar que la API siga ejecutándose en otra terminal.
+
 Los **26 SQL de `backend/sql-init`** se ejecutan automáticamente, ordenados por nombre, al inicializar un volumen vacío. La [opción manual](docs/POSTGRES-Y-SQL.md) crea otro servidor y ejecuta cada SQL con `psql`. No se ejecutan ambos métodos sobre la misma base. Una base con datos requiere respaldo y aplicar solamente las actualizaciones necesarias. Los PDF y anexos se guardan en la carpeta configurada en la API; las fotos de perfil se guardan en PostgreSQL. El correo utiliza SMTP externo y sus credenciales se mantienen en el archivo privado; no se necesita Mailpit para esta instalación.
 
 ### Cuentas de práctica y primer acceso

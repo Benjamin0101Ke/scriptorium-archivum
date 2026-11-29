@@ -23,6 +23,20 @@ Abrir `http://localhost:4300/` y mantener abiertas las terminales de Angular y l
 
 En PowerShell, si la ejecución de `npm.ps1` está bloqueada, usar `npm.cmd` en los mismos comandos.
 
+Si aparece `ECONNREFUSED 127.0.0.1:3000`, Angular arrancó pero no puede conectar con la API. Mantener otra terminal con la API ejecutándose mediante el perfil `http` y comprobar `http://localhost:3000/api/carreras`.
+
+## Probar desde el celular
+
+Con Docker y la API activos en la laptop, detener Angular con Ctrl+C y ejecutar desde `frontend`:
+
+```powershell
+npm.cmd start -- --configuration integration --host 0.0.0.0 --port 4300
+```
+
+En el mismo Wi-Fi, abrir desde el celular la dirección `Network` del adaptador Wi-Fi que muestra Angular, por ejemplo `http://192.168.1.127:4300/`. Esa IP es un ejemplo: consultar la propia con `ipconfig`. `localhost` en el teléfono apunta al teléfono. Permitir Node.js en redes privadas si Windows lo solicita y mantener las dos terminales abiertas. La API sigue accesible a través del proxy; no cambiar `proxy.conf.json` para esta prueba.
+
+El servidor de Angular es para desarrollo en una red de confianza. Consultar [acceso por red local y diagnóstico](../docs/ARRANQUE-CON-HERRAMIENTAS-INSTALADAS.md#7-abrir-desde-el-celular-en-el-mismo-wi-fi). El arranque actual genera el identificador de presencia con `crypto.getRandomValues`, compatible con HTTP por IP; una copia que aún llame a `crypto.randomUUID()` en `app.ts` debe actualizarse.
+
 ## Demostración sin backend
 
 ```powershell

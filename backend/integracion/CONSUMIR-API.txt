@@ -27,7 +27,7 @@ Los comandos npm se ejecutan en la carpeta frontend, donde esta ese archivo
 
 3. Abrir PowerShell en frontend y ejecutar:
 
-   npm ci
+   npm.cmd ci
 
    Descarga las bibliotecas con las versiones registradas en package-lock.json
    Prepara node_modules y reemplaza esa carpeta si ya existia
@@ -36,14 +36,14 @@ Los comandos npm se ejecutan en la carpeta frontend, donde esta ese archivo
 
 4. Desde esa misma carpeta ejecutar:
 
-   npm start -- --configuration integration --host 127.0.0.1 --port 4301
+   npm.cmd start -- --configuration integration --host localhost --port 4300
 
    Ejecuta el comando start definido en package.json
    En este proyecto es ng serve --proxy-config proxy.conf.json
    ng serve inicia el servidor de desarrollo de Angular
    --proxy-config le indica que utilice el archivo de proxy mencionado
-   integration utiliza la API real y el puerto 4301 corresponde a Angular
-   La terminal muestra la direccion http://127.0.0.1:4301
+   integration utiliza la API real y el puerto 4300 corresponde a Angular
+   La terminal muestra la direccion http://localhost:4300
    Abrir la direccion que realmente aparezca y dejar esa terminal abierta
    Para detener ese servidor se utiliza Ctrl+C en su terminal
 
@@ -68,70 +68,48 @@ al compilar la pagina de produccion
 
 Sesión y formatos
 
-- POST /api/auth/login recibe { "correo": "...", "password": "..." }. La respuesta contiene id, nombre, correo, rol y establece una cookie HttpOnly. Conserva las credenciales de la misma procedencia en fetch y evita guardar el password o la cookie en el código.
+- POST /api/auth/login recibe { "correo": "...", "password": "..." }. La respuesta contiene id, nombre, correo, rol y establece una cookie HttpOnly. HttpClient conserva la sesion del mismo origen mediante el proxy; evita guardar el password o la cookie en el codigo.
 - POST /api/auth/registro recibe nombres, apellidos, correo, password. Sin carrera crea Lector; con id_carrera valido crea Estudiante. Puede incluir id_plan de esa carrera y abre sesion. Si el correo ya existe, responde 409.
 - GET /api/auth/me recupera la sesión y el perfil. PUT /api/auth/perfil recibe los campos que se quieran cambiar entre nombre, avatar, tema. PUT /api/auth/contrasena recibe actual, nueva y renueva la sesión en ese navegador.
 - POST /api/auth/logout cierra sesión. 401 corresponde a sesión ausente o inválida, 403 a cuenta sin permiso.
 - Los cuerpos normales van como JSON. Para cargar PDF, usa FormData con un campo archivo y deja que el navegador genere el Content-Type.
-- Para la vista previa y descarga, procesa la respuesta exitosa como binario o abre la URL autenticada. El método de la interfaz que lee siempre response.json() requiere una operación específica para respuestas PDF.
+- Para la vista previa y descarga, procesa la respuesta exitosa como binario o abre la URL autenticada. El servicio Api utiliza una operacion binaria especifica para PDF y valida su firma.
 - En errores JSON, muestra error. Puede incluir fields, duplicate, bloqueos o controles. Los IDs de ficha y ejemplar viajan como cadenas. Los IDs de los catálogos y de personas pueden ser numéricos.
 
-Ejemplos para adaptar en el proyecto de interfaz
+Consumo en el proyecto Angular
 
-const response = await fetch('/api/auth/login', {
-  method: 'POST',
-  credentials: 'same-origin',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ correo, password })
-});
-if (!response.ok) {
-  const error = await response.json();
-  throw new Error(error.error);
+app.config.ts registra provideHttpClient(withXhr()). core/api.ts inyecta
+HttpClient y usa firstValueFrom para conservar sus metodos asincronos.
+Las paginas utilizan ese servicio comun, que procesa JSON, FormData, PDF,
+errores HTTP, sesion y cargas por partes. EventSource mantiene los eventos.
+No hay que crear otra API ni cambiar los controllers para consumirla.
+
+Dentro de una pagina de src/app/pages se puede usar el servicio existente:
+
+import { inject } from '@angular/core';
+import { Api } from '../core/api';
+
+// Como miembros del componente:
+api = inject(Api);
+async entrar() {
+  await this.api.login(this.correo, this.password);
 }
-const usuario = await response.json();
-
-const form = new FormData();
-form.append('archivo', archivoSeleccionado);
-const respuesta = await fetch('/api/admin/trabajos/' + id + '/pdf', {
-  method: 'POST',
-  credentials: 'same-origin',
-  body: form
-});
-if (!respuesta.ok) {
-  const error = await respuesta.json();
-  throw new Error(error.error);
+async subirPdf(id: string, archivoSeleccionado: File) {
+  const form = new FormData();
+  form.append('archivo', archivoSeleccionado);
+  return this.api.request('/admin/trabajos/' + id + '/pdf', 'POST', form);
 }
-const { ejemplar_id } = await respuesta.json();
+async descargarPdf(id: string) {
+  return this.api.pdf('/trabajos/' + id + '/pdf?operacion=descarga');
+}
 
-RECUPERAR EL ACCESO A UNA CUENTA
+El ejemplo de subida requiere rol de Biblioteca. No fija Content-Type para
+FormData: el cliente genera su boundary. Las cargas grandes usan la misma
+operacion del servicio, que gestiona las partes sin alterar el contrato.
+Los detalles de configuracion y pruebas estan en frontend/README.md.
 
-Solicitar un codigo de recuperacion para el correo indicado
-POST /api/auth/recuperacion/solicitar
+Rutas de consulta publica
 
-Recibe {"correo":"..."} y responde 202 sin confirmar si la cuenta existe
-
-Establecer una contrasena nueva con el codigo recibido
-POST /api/auth/recuperacion/confirmar
-
-Recibe correo, codigo y nueva
-El codigo dura diez minutos y solo sirve una vez
-La configuracion SMTP y su comprobacion estan en ../../docs/AVISOS-CORREO.md
-
-COMO LEER LAS RUTAS
-
-GET consulta informacion
-POST envia datos para crear un registro o ejecutar una accion
-PUT guarda los datos indicados o establece un estado, segun la ruta
-PATCH cambia una parte concreta
-DELETE retira el elemento indicado; en favoritos lo desactiva sin borrar la fila
-{id} se reemplaza por el identificador real, por ejemplo /api/trabajos/12
-No se escribe la palabra GET o POST dentro de la direccion
-En Postman se selecciona el metodo y se escribe la URL en su campo
-Desde Angular se utiliza fetch o el cliente HTTP con ese mismo metodo
-
-RUTAS POR FUNCION
-
-Consulta pública y sesión - Uso
 Obtener las carreras disponibles para el formulario
 GET /api/carreras
 
@@ -205,7 +183,7 @@ El alta y la edicion reciben titulo, anio, resumen, id_carrera,
 id_tipo_trabajo, area_ids y autor_ids
 Si la API detecta un posible duplicado, mostrarlo antes de confirmar
 confirmarDuplicado permite confirmar conscientemente esa coincidencia
-Máximo 25 MB y campo archivo. Devuelve ejemplar_id
+Maximo 6 GB; campo archivo o carga_id para una carga por partes. Devuelve ejemplar_id
 POST /api/admin/trabajos/{id}/pdf
 
 Referencia verificable con { "referencia": "..." }. Para PDF público se usa un archivo administrado

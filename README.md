@@ -4,7 +4,9 @@
 
 Repositorio digital de proyectos y trabajos de grado de la **Universidad de El Salvador · Facultad Multidisciplinaria Oriental**. Reúne consulta pública, recepción de trabajos, revisión docente y publicación controlada por Biblioteca.
 
-La interfaz utiliza Angular y se conecta a una API ASP.NET Core con Entity Framework Core y PostgreSQL. PostgreSQL y pgAdmin se ejecutan con Docker Compose; la API se inicia desde Visual Studio o con la terminal de .NET.
+La interfaz utiliza Angular y HttpClient y se conecta a una API ASP.NET Core con Entity Framework Core y PostgreSQL. PostgreSQL y pgAdmin se ejecutan con Docker Compose; la API se inicia desde Visual Studio, VS Code o la terminal de .NET.
+
+Para instalarlo a mano, seguí [el paso a paso completo](docs/INSTALACION-PASO-A-PASO.md), [los comandos de PostgreSQL y todos los SQL](docs/POSTGRES-Y-SQL.md) y [la guía de uso por roles](docs/USO-DEL-SISTEMA.md).
 
 ![Catálogo académico](docs/imagenes/catalogo.png)
 
@@ -105,22 +107,32 @@ El [diccionario de datos](backend/documentacion/Diccionario%20de%20datos%20actua
 
 ## Ejecutar en desarrollo
 
-Se necesita Docker Desktop, .NET 10, Visual Studio con soporte ASP.NET Core o la terminal de .NET, y Node.js compatible con `frontend/package.json`.
+Se necesita Git, Docker Desktop con motor Linux, el **SDK de .NET 10** y Node.js compatible con el Angular CLI fijado en `frontend/package-lock.json`: `^22.22.3 || ^24.15.0 || >=26.0.0`. Visual Studio o VS Code son opcionales si se utilizan las terminales. No hace falta instalar Angular globalmente.
 
 1. Copiar `backend/.env.example` como `backend/.env` si no existe un archivo privado. Completar las contrasenas y los datos de correo siguiendo los comentarios de la plantilla.
-2. En `backend`, ejecutar `docker compose -p scriptorium-archivum up -d postgres pgadmin`. Esto inicia PostgreSQL y pgAdmin.
+2. En `backend`, ejecutar `docker compose -f docker-compose.yml -p scriptorium-archivum up -d postgres pgadmin`. Esto inicia PostgreSQL y pgAdmin. Si la instalación ya existe con otro nombre de proyecto Compose, conservá ese nombre para utilizar sus volúmenes.
 3. Seguir [la guia del backend](backend/README.md) para indicar el archivo privado y la carpeta de documentos. Ejecutar la API con el perfil `http` desde Visual Studio o con `dotnet run --launch-profile http` desde su carpeta de proyecto.
 4. Comprobar `http://localhost:3000/api/carreras`.
 5. Desde `frontend`, iniciar Angular:
 
    ```powershell
-   npm ci
-   npm start -- --configuration integration --host 127.0.0.1 --port 4301
+   npm.cmd ci
+   npm.cmd start -- --configuration integration --host localhost --port 4300
    ```
 
-Abrir [la aplicacion local](http://127.0.0.1:4301/). `npm ci` instala las dependencias y `npm start` inicia Angular. El proxy reenvia `/api` al puerto 3000 de la API.
+Abrir [la aplicación local](http://localhost:4300/). `npm ci` instala las dependencias del archivo de bloqueo y `npm start` inicia Angular. El proxy reenvía `/api` al puerto 3000 de la API. Mantené abiertas las terminales de API y Angular. La guía completa explica los directorios, comandos y comprobaciones de cada paso.
 
-Los SQL de `backend/sql-init` se ejecutan al inicializar un volumen vacio. Una base con datos requiere respaldo y aplicar solamente los SQL pendientes. Los PDF y anexos se guardan en la carpeta configurada en la API; las fotos de perfil se guardan en PostgreSQL. El correo utiliza SMTP y sus credenciales se mantienen en el archivo privado.
+Los **26 SQL de `backend/sql-init`** se ejecutan automáticamente, ordenados por nombre, al inicializar un volumen vacío. La [opción manual](docs/POSTGRES-Y-SQL.md) crea otro servidor y ejecuta cada SQL con `psql`. No se ejecutan ambos métodos sobre la misma base. Una base con datos requiere respaldo y aplicar solamente las actualizaciones necesarias. Los PDF y anexos se guardan en la carpeta configurada en la API; las fotos de perfil se guardan en PostgreSQL. El correo utiliza SMTP externo y sus credenciales se mantienen en el archivo privado; no se necesita Mailpit para esta instalación.
+
+### Cuentas de práctica y primer acceso
+
+En una base local recién creada, [la carga opcional de cuentas ficticias](docs/CUENTAS-DE-PRUEBA.md) agrega seis cuentas, una por rol, con contraseñas sencillas como `super123`, `admin123` y `docente123`. Se ejecuta manualmente y aborta si ya existen usuarios o trabajos. No cambia cuentas del servidor ni contraseñas existentes.
+
+Si registrás tus propias cuentas, el registro público crea Lector o Estudiante. Para administrar una instalación sin cuentas de práctica, configurá [el primer Superadministrador](docs/PRIMER-ACCESO.md). Después los roles se gestionan desde la aplicación. No hay una cuenta administrativa universal creada automáticamente.
+
+### Uso inicial
+
+Entrá como Estudiante, completá el perfil y enviá un trabajo. El Docente asignado registra su revisión; Biblioteca verifica metadatos, ejemplar, depósito, constancia y decisión antes de publicar. Después comprobá la ficha y sus permisos de lectura y descarga en el catálogo, y los favoritos con una cuenta lectora. La [guía de uso](docs/USO-DEL-SISTEMA.md) explica también correcciones, revocación, retiro, administración y correos.
 
 ## Estructura
 
@@ -148,6 +160,11 @@ Un resultado local no acredita por sí solo disponibilidad de una instalación r
 ## Documentacion
 
 - [Instrucciones del backend](backend/README.md)
+- [Instalación completa en Windows](docs/INSTALACION-PASO-A-PASO.md)
+- [Crear PostgreSQL y cargar todos los SQL](docs/POSTGRES-Y-SQL.md)
+- [Cuentas ficticias y contraseñas de práctica](docs/CUENTAS-DE-PRUEBA.md)
+- [Primer acceso administrativo](docs/PRIMER-ACCESO.md)
+- [Cómo usar la aplicación](docs/USO-DEL-SISTEMA.md)
 - [Contrato de la API](backend/integracion/CONSUMIR-API.txt)
 - [Respaldo y restauracion](backend/pruebas/RESPALDO.txt)
 - [Diccionario y diagramas](backend/documentacion/)

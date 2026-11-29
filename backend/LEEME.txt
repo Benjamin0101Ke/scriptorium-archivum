@@ -11,9 +11,9 @@ Los comentarios de la plantilla explican cada campo
 
 Abrir PowerShell en backend donde esta docker-compose.yml
 
-docker compose -p scriptorium-archivum up -d postgres pgadmin
-docker compose -p scriptorium-archivum ps
-docker compose -p scriptorium-archivum exec -T postgres pg_isready -h 127.0.0.1 -U postgres -d scriptorium_archivum
+docker compose -f docker-compose.yml -p scriptorium-archivum up -d postgres pgadmin
+docker compose -f docker-compose.yml -p scriptorium-archivum ps
+docker compose -f docker-compose.yml -p scriptorium-archivum exec -T postgres pg_isready -h 127.0.0.1 -U postgres -d scriptorium_archivum
 
 El primer comando inicia PostgreSQL y pgAdmin
 El segundo muestra sus estados y el tercero comprueba si la base acepta conexiones
@@ -54,11 +54,11 @@ Reiniciar la API si se cambian sus datos privados
 
 Abrir PowerShell en frontend
 
-npm ci
-npm start -- --configuration integration --host 127.0.0.1 --port 4301
+npm.cmd ci
+npm.cmd start -- --configuration integration --host localhost --port 4300
 
 npm ci instala las dependencias y npm start inicia Angular
-Abrir http://127.0.0.1:4301 y dejar la terminal abierta
+Abrir http://localhost:4300 y dejar la terminal abierta
 El proxy envia /api al puerto 3000 de la API
 Si se cambia el puerto en launchSettings.json ajustar tambien el proxy y reiniciar Angular
 integracion/CONSUMIR-API.txt explica las rutas y la sesion
@@ -103,7 +103,29 @@ Pausar escrituras durante ambas copias y comprobarlas en una instalacion aislada
 Detener la API en Visual Studio o con Ctrl C en su terminal
 Compose solo detiene o inicia PostgreSQL y pgAdmin
 
-docker compose -p scriptorium-archivum stop
-docker compose -p scriptorium-archivum start
+docker compose -f docker-compose.yml -p scriptorium-archivum stop
+docker compose -f docker-compose.yml -p scriptorium-archivum start
 
 No publicar .env ni claves ni archivos reales ni respaldos
+
+8. INSTALACION MANUAL Y CUENTAS DE PRACTICA
+
+Desde la raiz del proyecto, docs/POSTGRES-Y-SQL.md contiene los comandos
+para crear PostgreSQL con Docker y cargar los 26 SQL ordenados por nombre.
+Compose los carga automaticamente al iniciar un volumen vacio; no repetirlos.
+No ejecutar la carga completa sobre una base con datos.
+
+La carga opcional datos-prueba.sql crea seis cuentas ficticias en una base
+sin usuarios ni trabajos. docs/CUENTAS-DE-PRUEBA.md explica como cargarla:
+superadmin@scriptorium.test / super123
+admin@scriptorium.test / admin123
+biblioteca@scriptorium.test / biblioteca123
+docente@scriptorium.test / docente123
+estudiante@scriptorium.test / estudiante123
+lector@scriptorium.test / lector123
+
+Son claves publicas para practicar, no claves del servidor ni de personas reales.
+El script no restablece contrasenas existentes y se ejecuta manualmente.
+Con cuentas propias seguir docs/PRIMER-ACCESO.md para el primer administrador.
+El uso por roles esta en docs/USO-DEL-SISTEMA.md.
+La instalacion completa esta en docs/INSTALACION-PASO-A-PASO.md.

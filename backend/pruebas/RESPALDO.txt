@@ -20,9 +20,9 @@ $ErrorActionPreference = 'Stop'
 $destino = 'C:\ruta\privada\respaldo-nuevo'
 New-Item -ItemType Directory -Path $destino -ErrorAction Stop
 
-docker compose -p scriptorium-archivum exec -T postgres pg_dump -U postgres -d scriptorium_archivum -Fc -f /tmp/scriptorium.dump
+docker compose -f docker-compose.yml -p scriptorium-archivum exec -T postgres pg_dump -U postgres -d scriptorium_archivum -Fc -f /tmp/scriptorium.dump
 if ($LASTEXITCODE -ne 0) { throw 'Fallo pg_dump' }
-docker compose -p scriptorium-archivum cp postgres:/tmp/scriptorium.dump "$destino/scriptorium.dump"
+docker compose -f docker-compose.yml -p scriptorium-archivum cp postgres:/tmp/scriptorium.dump "$destino/scriptorium.dump"
 if ($LASTEXITCODE -ne 0) { throw 'Fallo la copia del dump' }
 Copy-Item -LiteralPath './storage/trabajos' -Destination (Join-Path $destino 'trabajos') -Recurse -ErrorAction Stop
 
@@ -33,6 +33,16 @@ Copy-Item copia los PDF y anexos que no estan dentro del dump
 Las fotos guardadas en usuarios.foto_perfil quedan dentro del respaldo SQL
 Si aparece un error no considerar completa la copia ni sobrescribir otra
 Registrar fecha y conteos de usuarios y fichas y un inventario SHA256 de archivos
+Desde la carpeta backend, despues de copiar, se puede generar el inventario:
+
+Get-ChildItem -LiteralPath (Join-Path $destino 'trabajos') -File -Recurse |
+    Get-FileHash -Algorithm SHA256 |
+    Export-Csv -LiteralPath (Join-Path $destino 'inventario-archivos.csv') -NoTypeInformation -Encoding UTF8
+Get-FileHash -LiteralPath (Join-Path $destino 'scriptorium.dump') -Algorithm SHA256 |
+    Format-List | Out-File -LiteralPath (Join-Path $destino 'comprobacion-dump.txt') -Encoding utf8
+
+Usar el nombre real del proyecto Compose en todos los comandos
+Cambiar -p selecciona otros volumenes; no sustituye una actualizacion
 Conservar el .env privado por separado con acceso controlado
 
 3. CLAVES DE PROTECCION
@@ -68,23 +78,28 @@ Abrir PowerShell donde esta el docker-compose.yml de esa copia
 El nombre de proyecto siguiente crea otros contenedores y volumenes
 No cambiarlo por el de la instalacion principal
 
-docker compose -p scriptorium-restore up -d postgres pgadmin
-docker compose -p scriptorium-restore exec -T postgres pg_isready -h 127.0.0.1 -U postgres -d postgres
+docker compose -f docker-compose.yml -p scriptorium-restore up -d postgres pgadmin
+docker compose -f docker-compose.yml -p scriptorium-restore exec -T postgres pg_isready -h 127.0.0.1 -U postgres -d postgres
 
 Repetir pg_isready hasta que acepte conexiones antes de continuar
 Se crea una base nueva sin ejecutar en ella los SQL de creacion
 El dump ya contiene los objetos de la base respaldada
 
 $respaldo = 'C:\ruta\privada\respaldo-nuevo'
-docker compose -p scriptorium-restore exec -T postgres createdb -U postgres -T template0 -E UTF8 scriptorium_restaurada
+docker compose -f docker-compose.yml -p scriptorium-restore exec -T postgres createdb -U postgres -T template0 -E UTF8 scriptorium_restaurada
 if ($LASTEXITCODE -ne 0) { throw 'La base nueva no se pudo crear' }
-docker compose -p scriptorium-restore cp "$respaldo/scriptorium.dump" postgres:/tmp/scriptorium.dump
+docker compose -f docker-compose.yml -p scriptorium-restore cp "$respaldo/scriptorium.dump" postgres:/tmp/scriptorium.dump
 if ($LASTEXITCODE -ne 0) { throw 'Fallo copiar el dump' }
-docker compose -p scriptorium-restore exec -T postgres pg_restore -U postgres --exit-on-error --no-owner -d scriptorium_restaurada /tmp/scriptorium.dump
+docker compose -f docker-compose.yml -p scriptorium-restore exec -T postgres pg_restore -U postgres --exit-on-error --no-owner -d scriptorium_restaurada /tmp/scriptorium.dump
 if ($LASTEXITCODE -ne 0) { throw 'Fallo restaurar la base' }
-docker compose -p scriptorium-restore exec -T postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -c "ALTER DATABASE scriptorium_restaurada SET TimeZone TO 'America/El_Salvador';"
+docker compose -f docker-compose.yml -p scriptorium-restore exec -T postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -c "ALTER DATABASE scriptorium_restaurada SET TimeZone TO 'America/El_Salvador';"
 if ($LASTEXITCODE -ne 0) { throw 'Fallo configurar la zona horaria' }
-Copy-Item -LiteralPath (Join-Path $respaldo 'trabajos') -Destination './storage/trabajos' -Recurse -ErrorAction Stop
+New-Item -ItemType Directory -Path './storage/trabajos' -Force | Out-Null
+if (@(Get-ChildItem -LiteralPath './storage/trabajos' -Force).Count -ne 0) {
+    throw 'La carpeta de destino no esta vacia; no mezclar archivos'
+}
+Get-ChildItem -LiteralPath (Join-Path $respaldo 'trabajos') -Force |
+    Copy-Item -Destination './storage/trabajos' -Recurse -ErrorAction Stop
 
 6. CONECTAR LA API DE LA COPIA
 

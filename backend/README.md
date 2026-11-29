@@ -17,9 +17,11 @@ Consultar el [análisis de uso y depuración del esquema](documentacion/USO-DEL-
 | `integracion/CONSUMIR-API.txt` | Rutas, sesion y formatos de la API |
 | `pruebas/` | Coleccion de Postman, ejemplos y respaldo |
 
+La [instalación paso a paso](../docs/INSTALACION-PASO-A-PASO.md) explica el recorrido completo. La [guía de PostgreSQL y SQL](../docs/POSTGRES-Y-SQL.md) incluye los comandos para crear el servidor y cargar todos los archivos manualmente, además de la opción automática con Compose.
+
 ## 1. Preparar la configuracion
 
-Se necesita Docker Desktop iniciado, .NET 10 y Visual Studio con soporte para ASP.NET Core, o la terminal de .NET. Para la interfaz se necesita Node.js compatible con `frontend/package.json`.
+Se necesita Docker Desktop iniciado, .NET 10 y Visual Studio con soporte para ASP.NET Core, o la terminal de .NET. Para la interfaz se necesita Node.js compatible con el CLI fijado en el archivo de bloqueo: `^22.22.3 || ^24.15.0 || >=26.0.0`. Se requiere el SDK de .NET 10, no solo el runtime. También se puede ejecutar desde la terminal de VS Code.
 
 Abrir PowerShell en `backend`. Copiar `.env.example` como `.env` solamente si no existe un archivo privado:
 
@@ -35,16 +37,16 @@ Completar las contrasenas de PostgreSQL y pgAdmin. Cada campo tiene una explicac
 ## 2. Iniciar PostgreSQL y pgAdmin
 
 ```powershell
-docker compose -p scriptorium-archivum up -d postgres pgadmin
-docker compose -p scriptorium-archivum ps
-docker compose -p scriptorium-archivum exec -T postgres pg_isready -h 127.0.0.1 -U postgres -d scriptorium_archivum
+docker compose -f docker-compose.yml -p scriptorium-archivum up -d postgres pgadmin
+docker compose -f docker-compose.yml -p scriptorium-archivum ps
+docker compose -f docker-compose.yml -p scriptorium-archivum exec -T postgres pg_isready -h 127.0.0.1 -U postgres -d scriptorium_archivum
 ```
 
 `up -d` inicia los servicios en segundo plano. `ps` muestra su estado. `pg_isready` comprueba si PostgreSQL acepta conexiones; no verifica todas las tablas ni la API. `-h` indica el servidor dentro del contenedor, `-U` el usuario y `-d` la base.
 
 El nombre despues de `-p` identifica la instalacion. Si ya existe una instalacion con otro nombre, conservar ese nombre en todos los comandos para utilizar sus volumenes.
 
-Los SQL de `sql-init` se ejecutan automaticamente cuando PostgreSQL inicializa un volumen vacio. Si aparece un error de inicializacion, revisar el registro de PostgreSQL antes de continuar.
+Los 26 SQL de `sql-init` se ejecutan automáticamente, ordenados por nombre, cuando PostgreSQL inicializa un volumen vacío. No se repite esa carga manualmente sobre la misma base; `datos-prueba.sql` es una carga opcional separada. Si aparece un error de inicializacion, revisar el registro de PostgreSQL antes de continuar.
 
 pgAdmin se abre en `http://localhost:5052`. Para registrar PostgreSQL desde pgAdmin, usar host `postgres`, puerto `5432`, usuario `postgres` y base `scriptorium_archivum`. Su contrasena es `POSTGRES_PASSWORD`. El acceso a la propia pagina de pgAdmin utiliza `PGADMIN_DEFAULT_EMAIL` y `PGADMIN_DEFAULT_PASSWORD`.
 
@@ -57,15 +59,17 @@ dotnet user-secrets set "ArchivoEntorno" "../.env"
 dotnet user-secrets set "Storage:Ruta" "C:\ruta\scriptorium-archivum\backend\storage\trabajos"
 ```
 
-La primera ruta se interpreta desde la carpeta del proyecto y selecciona el archivo privado del backend. Sustituir la segunda por la ruta absoluta de `backend/storage/trabajos` en ese equipo. Los secretos locales quedan fuera del repositorio. Si hay varias copias del proyecto en el mismo usuario, pueden compartir estos secretos; cada copia debe seleccionar sus propias rutas antes de arrancar.
+Crear `backend/storage/trabajos` si todavía no existe. Los comandos se ejecutan desde la carpeta del `.csproj`. La primera ruta se interpreta desde la carpeta del proyecto y selecciona el archivo privado del backend. Sustituir la segunda por la ruta absoluta de `backend/storage/trabajos` en ese equipo. Los secretos locales quedan fuera del repositorio. Si hay varias copias del proyecto en el mismo usuario, pueden compartir estos secretos; cada copia debe seleccionar sus propias rutas antes de arrancar.
 
 Seleccionar el perfil `http` y ejecutar con F5 o Ctrl F5. Desde la misma carpeta tambien se puede ejecutar:
 
 ```powershell
-dotnet run --launch-profile http
+dotnet restore
+dotnet build --no-restore
+dotnet run --no-build --launch-profile http
 ```
 
-Abrir `http://localhost:3000/api/carreras`. La raiz `/` puede responder 404 porque no tiene una pagina definida. El catalogo publico queda vacio hasta que Biblioteca publique un trabajo con sus controles completos.
+Abrir `http://localhost:3000/api/carreras`. La raiz `/` puede responder 404 porque no tiene una pagina definida. El catálogo público queda vacío hasta que Biblioteca publique un trabajo con sus controles completos. Para probar roles, se puede utilizar la [carga ficticia opcional](../docs/CUENTAS-DE-PRUEBA.md) en una base vacía; con cuentas propias se configura [el primer acceso administrativo](../docs/PRIMER-ACCESO.md).
 
 `Program.cs` llama a `EntornoPrivado.Cargar`. Este lector toma la contrasena y el puerto del `.env` y completa `ConnectionStrings:Scriptorium` de `appsettings.json`. Npgsql y Entity Framework utilizan esa cadena para conectarse a PostgreSQL en `localhost:5433`. La API carga sus datos privados por su propio codigo; Compose utiliza los suyos para iniciar los contenedores.
 
@@ -76,11 +80,11 @@ No escribir claves en `appsettings.json`, `launchSettings.json` ni en el codigo.
 Desde `frontend`:
 
 ```powershell
-npm ci
-npm start -- --configuration integration --host 127.0.0.1 --port 4301
+npm.cmd ci
+npm.cmd start -- --configuration integration --host localhost --port 4300
 ```
 
-`npm` administra los paquetes de Node.js. `npm ci` instala las versiones registradas en `package-lock.json`. `npm start` ejecuta el arranque definido en `package.json`; `integration` selecciona la conexion real. Abrir `http://127.0.0.1:4301/` y mantener la terminal abierta.
+`npm` administra los paquetes de Node.js. `npm ci` instala las versiones registradas en `package-lock.json`. `npm start` ejecuta el arranque definido en `package.json`; `integration` selecciona la conexion real. Abrir `http://localhost:4300/` y mantener la terminal abierta.
 
 El proxy `frontend/proxy.conf.json` reenvia `/api` a `http://127.0.0.1:3000`. Si se cambia el puerto de la API en `Properties/launchSettings.json`, ajustar el destino del proxy y reiniciar Angular. El [contrato de integracion](integracion/CONSUMIR-API.txt) explica los metodos, formatos y la cookie de sesion.
 
@@ -116,19 +120,25 @@ Conservar el nombre del proyecto Compose, volumenes y carpeta de archivos. Reali
 
 El [procedimiento de respaldo y restauracion](pruebas/RESPALDO.txt) explica como copiar la base y sus archivos durante la misma pausa. Las pruebas de restauracion se realizan en una copia aislada con `SMTP_HABILITADO=false`.
 
-Los datos de `datos-prueba.sql` son opcionales y se cargan solo en una base de practica sin usuarios ni fichas. La [coleccion de Postman](pruebas/Scriptorium.postman_collection.json) permite comprobar las rutas de la API.
+Los datos de `datos-prueba.sql` son opcionales y se cargan solo en una base de práctica sin usuarios ni fichas. Incluyen seis cuentas con las contraseñas públicas documentadas en [CUENTAS-DE-PRUEBA.md](../docs/CUENTAS-DE-PRUEBA.md); no cambian contraseñas existentes ni pertenecen al servidor público. La [coleccion de Postman](pruebas/Scriptorium.postman_collection.json) permite comprobar las rutas de la API.
 
 ## 8. Detener y continuar
 
 Detener la API desde Visual Studio o con Ctrl C en su terminal. Para detener o iniciar PostgreSQL y pgAdmin sin borrar datos:
 
 ```powershell
-docker compose -p scriptorium-archivum stop
-docker compose -p scriptorium-archivum start
+docker compose -f docker-compose.yml -p scriptorium-archivum stop
+docker compose -f docker-compose.yml -p scriptorium-archivum start
 ```
 
 La API se vuelve a iniciar desde Visual Studio o con `dotnet run`. No publicar `.env`, claves, archivos de usuarios, fotos, sesiones ni respaldos.
 
 ## Depurar una instalación existente
 
-Consultar [aplicación y respaldo de la depuración](documentacion/DEPURACION.md). Aplicar solamente `sql-init/22_depurar_estructuras_sin_uso.sql` a la base respaldada, con la API detenida y la versión compatible lista. No repetir los SQL anteriores ni recrear el volumen.
+Consultar [aplicación y respaldo de la depuración](documentacion/DEPURACION.md). Si la base ya tiene correctamente aplicadas las estructuras anteriores y solo falta la depuración, aplicar `sql-init/22_depurar_estructuras_sin_uso.sql` a la base respaldada, con la API detenida y la versión compatible lista. Si existen otras diferencias, identificarlas primero y preparar sus actualizaciones; el SQL 22 no corrige automáticamente restricciones antiguas de otros scripts. No repetir los SQL anteriores ni recrear el volumen.
+
+## Uso y comprobación de la instalación
+
+La [guía de uso](../docs/USO-DEL-SISTEMA.md) explica los permisos y el recorrido de cada rol. El [README de Angular](../frontend/README.md) documenta HttpClient, el proxy, la demostración y sus pruebas. Los datos de Windows y Debian no se sincronizan por ejecutar Docker en ambos equipos.
+
+Si `/api/carreras` responde pero el catálogo falla con una tabla retirada, identificar el proceso o contenedor del puerto 3000. Deben coincidir el código ejecutado y el esquema instalado; no crear tablas antiguas para silenciar el error. Para practicar sin envío real, dejar `SMTP_HABILITADO=false`. Los avisos en cola no se eliminan por deshabilitar SMTP y pueden procesarse cuando se habilite.

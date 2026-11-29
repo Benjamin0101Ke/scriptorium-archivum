@@ -2,20 +2,26 @@
 
 La instalación se ejecuta en localhost. Docker Compose inicia PostgreSQL 17 y pgAdmin. La API ASP.NET Core se ejecuta desde Visual Studio o con `dotnet run`. Angular se inicia por separado y consume la API mediante HttpClient y un proxy local.
 
-## 1. Herramientas
+## 1. Herramientas y espacio de práctica
 
-Instalar Docker Desktop, .NET 10 y Node.js compatible con `frontend/package.json`. Visual Studio debe incluir soporte para ASP.NET Core si se utiliza para ejecutar la API.
+Instalar [Git](https://git-scm.com/downloads/win), [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), el [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) y [Node.js](https://nodejs.org/en/download). El runtime de .NET por sí solo no permite compilar. Visual Studio o VS Code son opcionales: también se puede usar la terminal.
+
+El Angular CLI fijado en el archivo de bloqueo acepta Node `^22.22.3 || ^24.15.0 || >=26.0.0`; elegí una versión compatible con soporte. `npm ci` instala el CLI del proyecto: no se necesita instalar Angular globalmente.
+
+Un usuario nuevo de Windows puede conservar acceso a programas instalados para todos los usuarios; no equivale a un Windows limpio. Para practicar el proyecto desde cero se puede utilizar otra carpeta, otro nombre de proyecto Compose, volúmenes nuevos y puertos libres. Una máquina virtual permite probar también una instalación limpia de herramientas, pero Docker Desktop dentro de una VM tiene [requisitos adicionales](https://docs.docker.com/desktop/setup/vm-vdi/).
 
 Abrir Docker Desktop y comprobar en PowerShell:
 
 ```powershell
+git --version
 docker version
-dotnet --version
+docker compose version
+dotnet --list-sdks
 node --version
 npm.cmd --version
 ```
 
-Docker debe mostrar Client y Server. Si el motor todavía está iniciando, esperar antes de continuar.
+Docker debe mostrar Client y Server, y .NET debe listar un SDK 10. Si el motor todavía está iniciando, esperar antes de continuar.
 
 ## 2. Obtener el proyecto y preparar el archivo privado
 
@@ -41,14 +47,14 @@ Si ya existe una instalación, conservar su carpeta, nombre de proyecto Compose,
 Desde `backend`:
 
 ```powershell
-docker compose -p scriptorium-archivum up -d postgres pgadmin
-docker compose -p scriptorium-archivum ps
-docker compose -p scriptorium-archivum exec -T postgres pg_isready -h 127.0.0.1 -U postgres -d scriptorium_archivum
+docker compose -f docker-compose.yml -p scriptorium-archivum up -d postgres pgadmin
+docker compose -f docker-compose.yml -p scriptorium-archivum ps
+docker compose -f docker-compose.yml -p scriptorium-archivum exec -T postgres pg_isready -h 127.0.0.1 -U postgres -d scriptorium_archivum
 ```
 
 El resultado de `pg_isready` debe indicar que acepta conexiones. El nombre `scriptorium-archivum` identifica esta instalación; si la existente utiliza otro nombre, conservarlo en todos los comandos.
 
-Los SQL de `backend/sql-init` se ejecutan en orden al inicializar un volumen vacío. El esquema activo final tiene 30 tablas, 224 columnas, 55 claves foráneas y una vista. Una base con datos requiere respaldo y aplicar únicamente los SQL pendientes; reiniciar Docker no los vuelve a ejecutar. Consultar [la guía del backend](../backend/README.md).
+Los 26 SQL de `backend/sql-init` se ejecutan en orden de nombre al inicializar un volumen vacío. No se cargan manualmente de nuevo después. Para crear un contenedor sin esa automatización y cargar los 26 archivos uno por uno, seguí [PostgreSQL y todos los SQL](POSTGRES-Y-SQL.md). Elegí un método por base. El esquema activo final tiene 30 tablas, 224 columnas, 55 claves foráneas y una vista. Una base con datos requiere respaldo y aplicar únicamente los SQL pendientes; reiniciar Docker no los vuelve a ejecutar. Consultar [la guía del backend](../backend/README.md).
 
 ## 4. Abrir PostgreSQL en pgAdmin
 
@@ -76,7 +82,11 @@ $carpetaDocumentos = [IO.Path]::GetFullPath((Join-Path (Get-Location).Path '..\s
 New-Item -ItemType Directory -Path $carpetaDocumentos -Force | Out-Null
 dotnet user-secrets set "ArchivoEntorno" "$archivoEntorno"
 dotnet user-secrets set "Storage:Ruta" "$carpetaDocumentos"
-dotnet run --launch-profile http
+dotnet restore
+if ($LASTEXITCODE -ne 0) { throw 'No se pudieron restaurar los paquetes .NET' }
+dotnet build --no-restore
+if ($LASTEXITCODE -ne 0) { throw 'La API no compila' }
+dotnet run --no-build --launch-profile http
 ```
 
 También se puede abrir `backend/APIScriptoriumArchivum.slnx` en Visual Studio y ejecutar el perfil `http` después de configurar esas rutas. Utilizar una sola forma de inicio a la vez.
@@ -91,14 +101,22 @@ Abrir otra terminal en la carpeta `frontend` del repositorio:
 
 ```powershell
 npm.cmd ci
-npm.cmd start -- --configuration integration --host 127.0.0.1 --port 4301
+npm.cmd start -- --configuration integration --host localhost --port 4300
 ```
 
-Abrir `http://127.0.0.1:4301` y mantener ambas terminales abiertas. `127.0.0.1` es la dirección local de la misma computadora. El proxy de `frontend/proxy.conf.json` reenvía `/api` hacia la API del puerto 3000. Si cambia ese puerto, ajustar el proxy y reiniciar Angular.
+Abrir `http://localhost:4300` y mantener ambas terminales abiertas. `127.0.0.1` es la dirección local de la misma computadora. El proxy de `frontend/proxy.conf.json` reenvía `/api` hacia la API del puerto 3000. Si cambia ese puerto, ajustar el proxy y reiniciar Angular.
 
 La configuración `integration` usa la API real. El modo `demo` utiliza datos simulados y no sirve para comprobar PostgreSQL. No se necesita Live Server para iniciar Angular.
 
-## 7. Comprobar datos y archivos
+## 7. Cuentas para practicar y primer acceso
+
+Para una base recién instalada sin usuarios ni trabajos, seguí la [carga opcional de seis cuentas ficticias](CUENTAS-DE-PRUEBA.md). Incluye contraseñas sencillas como `super123`, `admin123` y `docente123`. El script guarda hashes y se niega a cargar sobre cuentas o trabajos existentes. No se ejecuta automáticamente con los SQL del esquema.
+
+Si preferís registrar tus propios usuarios desde la aplicación, el registro crea Lector o Estudiante, según la carrera. Para administrar esa instalación sin la carga ficticia, configurá [el primer Superadministrador](PRIMER-ACCESO.md). La aplicación no trae una contraseña administrativa universal.
+
+La [guía de uso por roles](USO-DEL-SISTEMA.md) explica el recorrido completo desde el envío hasta la publicación, además de perfil, favoritos, revisiones, correcciones, revocación y administración.
+
+## 8. Comprobar datos y archivos
 
 1. Consultar las carreras y el catálogo. El catálogo puede estar vacío hasta que Biblioteca publique una ficha válida.
 2. Registrar una cuenta de prueba desde la aplicación. Actualizar `usuarios` en pgAdmin y comprobar su registro.
@@ -109,15 +127,32 @@ Las contraseñas se conservan como hash. Los PDF y anexos se guardan en la carpe
 
 El archivo `backend/datos-prueba.sql` es opcional y solo corresponde a una base aislada sin datos reales. No debe cargarse automáticamente al instalar ni utilizarse para sustituir registros existentes. La [colección de Postman](../backend/pruebas/Scriptorium.postman_collection.json) permite consultar el contrato desde un cliente HTTP.
 
-## 8. Detener y continuar
+## 9. Detener, continuar y actualizar
 
 Detener Angular con Ctrl+C y la API desde Visual Studio o con Ctrl+C en su terminal. Desde `backend`, detener o iniciar únicamente los contenedores:
 
 ```powershell
-docker compose -p scriptorium-archivum stop
-docker compose -p scriptorium-archivum start
+docker compose -f docker-compose.yml -p scriptorium-archivum stop
+docker compose -f docker-compose.yml -p scriptorium-archivum start
 ```
 
-Volver a iniciar la API y Angular por separado. No utilizar `down -v` sobre una instalación que se desea conservar: elimina sus volúmenes.
+Volver a iniciar la API y Angular por separado. Docker de Windows y Docker de Debian son instalaciones independientes: no sincronizan sus bases por compartir el mismo código.
+
+Para actualizar la copia, detener las escrituras, revisar `git status`, guardar los cambios propios y respaldar los datos. Si no hay conflictos ni una historia divergente, `git pull --ff-only origin main` incorpora el código actual. Si falla, resolver la situación sin descartar trabajo. Instalar dependencias cuando cambien los archivos de paquetes y comprobar las actualizaciones SQL necesarias; un reinicio no las aplica. No utilizar `down -v` sobre una instalación que se desea conservar: elimina sus volúmenes.
 
 El repositorio comparte código, estructura SQL y ejemplos de configuración. Los `.env` reales, credenciales, documentos de usuarios, respaldos y materiales personales de estudio permanecen fuera del repositorio.
+
+## Diagnóstico de arranque
+
+| Síntoma | Comprobación |
+| --- | --- |
+| Docker no muestra Server | Abrir Docker Desktop y esperar al motor Linux. |
+| Puerto ocupado | Identificar el proceso o contenedor antes de cambiar de puerto o de instalación. |
+| Falla la clave de PostgreSQL | La clave de un volumen ya creado debe coincidir con la configuración privada de la API. |
+| La API funciona, Angular falla | Probar primero `http://localhost:3000/api/carreras` y luego `http://localhost:4300/api/carreras`; revisar el proxy. |
+| Error 500 por `public.valoraciones` | Puede estar ejecutándose una API antigua contra el esquema actual. Identificar qué ocupa el puerto 3000 e iniciar el código compatible; no recrear tablas retiradas para ocultarlo. |
+| Catálogo vacío | Comprobar si existe una ficha publicada con sus controles y autorización válidos. |
+| No llega correo | Con `SMTP_HABILITADO=false` no se envía; revisar configuración e intentos si está habilitado. |
+| PDF registrado que no abre | Revisar `Storage:Ruta` y que se hayan restaurado también los archivos. |
+
+La API se comprueba en `/api/carreras`; su raíz puede responder 404. En otra terminal se puede usar `curl.exe --fail http://localhost:3000/api/carreras`. La sesión usa una cookie; mantené el mismo host en el navegador. No hace falta Live Server ni abrir archivos HTML a doble clic.

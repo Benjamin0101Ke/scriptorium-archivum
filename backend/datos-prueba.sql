@@ -1,4 +1,5 @@
--- Cargar manualmente en una base de practica vacia
+-- Cargar manualmente en una base de practica vacia. No modifica cuentas existentes.
+-- Correos y claves publicas de estas cuentas ficticias: docs/CUENTAS-DE-PRUEBA.md
 BEGIN;
 SET LOCAL client_encoding = 'UTF8';
 
@@ -24,17 +25,25 @@ VALUES ('Gestión documental') ON CONFLICT DO NOTHING;
 
 WITH personas_prueba AS (
     INSERT INTO public.personas(nombres,apellidos)
-    VALUES ('Biblioteca','de Prueba'), ('Lectura','de Prueba'), ('Ana María','Peña de Prueba')
+    VALUES ('Superadministrador','de Prueba'), ('Administrador','de Prueba'), ('Biblioteca','de Prueba'), ('Docente','de Prueba'), ('Estudiante','de Prueba'), ('Lectura','de Prueba'), ('Ana María','Peña de Prueba')
     RETURNING id_persona, nombres
+), cuentas_prueba(nombre,rol,correo,hash) AS (
+    VALUES ('Superadministrador','Superadministrador','superadmin@scriptorium.test','AQAAAAIAAYagAAAAEHaj8cvEMuX01g+CRqEAGeksh9qIgEN8mUpXtMY09T9poAuu32znSy5mqpLwazLx5Q=='),
+        ('Administrador','Administrador','admin@scriptorium.test','AQAAAAIAAYagAAAAEIt7TFod9euHGO1OtpYL6OD8x06Q/z1pummAaPvpOmLiJ46ZgCk3klc/OLa1sw3JSA=='),
+        ('Biblioteca','Biblioteca','biblioteca@scriptorium.test','AQAAAAIAAYagAAAAEPV7OyHpvt22GNWUtT5sCDWlweUL/5LqmWgxiAYrGlKiAt1FRRBdk4viqcbhLbQl4Q=='),
+        ('Docente','Docente revisor','docente@scriptorium.test','AQAAAAIAAYagAAAAEDgR6lKjdk2xro+D9Bdpy04AIjeVpXR91xT3CI47Xr6C/UTmokFUhiYYD0VxWW4POA=='),
+        ('Estudiante','Estudiante','estudiante@scriptorium.test','AQAAAAIAAYagAAAAEJMhh5cIXqIpH9UYFt05TNyZBLrOFQv2Dzxgnt0JGckHnZJoFtzwQ995cEIG3u6VMA=='),
+        ('Lectura','Lector','lector@scriptorium.test','AQAAAAIAAYagAAAAEN4fVmKrRHJn/k88JgbUSyl4p9RQR/cTaHjA7OJGt7Rh1UgJ0Z23MXGnrlQU45bt8Q==')
 )
 INSERT INTO public.usuarios(id_persona,correo_institucional,hash_contrasena,id_rol)
-SELECT p.id_persona, 'biblioteca@scriptorium.test', 'AQAAAAIAAYagAAAAEF3NwofNDSCVRqtQjbP9jBCLa5cYsfaSPg6hACyHplb4Y2TF2zBsXFRuEslF4WJCYQ==', r.id_rol
-FROM personas_prueba p CROSS JOIN public.roles r
-WHERE p.nombres='Biblioteca' AND r.nombre='Biblioteca'
-UNION ALL
-SELECT p.id_persona, 'lector@scriptorium.test', 'AQAAAAIAAYagAAAAEKYsyM2BAC2fc4N6ThRRDPpyLyKVFjBAp/BjZ98/eRcaLywEeH/WVSU2Sn1IKzn6tg==', r.id_rol
-FROM personas_prueba p CROSS JOIN public.roles r
-WHERE p.nombres='Lectura' AND r.nombre='Lector';
+SELECT p.id_persona,c.correo,c.hash,r.id_rol
+FROM personas_prueba p JOIN cuentas_prueba c ON c.nombre=p.nombres
+JOIN public.roles r ON r.nombre=c.rol AND r.activo;
+
+UPDATE public.usuarios
+SET id_carrera=(SELECT id_carrera FROM public.carreras WHERE nombre='Ingeniería en Sistemas Informáticos' AND activa ORDER BY id_carrera LIMIT 1),
+    id_docente=(SELECT id_usuario FROM public.usuarios WHERE correo_institucional='docente@scriptorium.test')
+WHERE correo_institucional='estudiante@scriptorium.test';
 
 WITH metadatos AS (
     SELECT c.id_carrera, t.id_tipo_trabajo
